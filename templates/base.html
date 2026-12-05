@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if session.get('user_id') %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}">Campus<span>Portal</span></a>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('visitors') }}">Visitors</a>
+    <a href="{{ url_for('requests_page') }}">Borrow Requests</a>
+    <a href="{{ url_for('inventory') }}">Inventory</a>
+    {% if session.get('role') in ['admin','security','lab_incharge'] %}
+    <a href="{{ url_for('scan') }}">Scan QR</a>
+    {% endif %}
+  </nav>
+  <div class="userbox">{{ session.get('full_name') }} <small>{{ session.get('role') }}</small> <a href="{{ url_for('logout') }}">Logout</a></div>
+</header>
+{% endif %}
+<main class="{% if not session.get('user_id') %}auth-main{% else %}main{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Zero-Friction Digital Visitor, Asset & Lab Compliance System</footer>
+</body>
+</html>

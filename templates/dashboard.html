@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Campus Portal{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">OVERVIEW</div><h1>Campus dashboard</h1><p class="muted">A single view of visitor activity and campus resources.</p></div></div>
+<div class="stats-grid">
+  <div class="stat"><span>Visitors inside</span><strong>{{ stats.visitors_inside }}</strong><small>Currently checked in</small></div>
+  <div class="stat"><span>Visitors today</span><strong>{{ stats.visitors_today }}</strong><small>Registrations today</small></div>
+  <div class="stat"><span>Assets available</span><strong>{{ stats.assets_available }}</strong><small>{{ stats.assets_out }} checked out</small></div>
+  <div class="stat"><span>Lab equipment available</span><strong>{{ stats.equipment_available }}</strong><small>{{ stats.equipment_out }} checked out</small></div>
+  <div class="stat"><span>Pending approvals</span><strong>{{ stats.pending_requests }}</strong><small>Waiting for in-charge</small></div>
+  <div class="stat"><span>Overdue items</span><strong>{{ stats.overdue }}</strong><small>Past due date</small></div>
+</div>
+<div class="two-col">
+  <section class="panel"><div class="panel-head"><h2>Recent visitors</h2><a href="{{ url_for('visitors') }}">View all</a></div>
+    {% if visitors %}<div class="table-wrap"><table><tr><th>Name</th><th>Destination</th><th>Status</th></tr>
+    {% for v in visitors %}<tr><td>{{ v.name }}</td><td>{{ v.destination }}</td><td><span class="status {{ v.status }}">{{ v.status|replace('_',' ') }}</span></td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No visitor records yet.</p>{% endif %}
+  </section>
+  <section class="panel"><div class="panel-head"><h2>Recent borrow requests</h2><a href="{{ url_for('requests_page') }}">View all</a></div>
+    {% if requests %}<div class="table-wrap"><table><tr><th>Visitor</th><th>Item</th><th>Status</th></tr>
+    {% for r in requests %}<tr><td>{{ r.visitor_name }}</td><td>{{ r.item_name }}</td><td><span class="status {{ r.status }}">{{ r.status|replace('_',' ') }}</span></td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No borrowing requests yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Borrow Requests | Campus Portal{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">BORROWING WORKFLOW</div><h1>Asset & equipment requests</h1><p class="muted">Submit a request, get approval, then use the generated QR to issue and return the item.</p></div></div>
+<div class="two-col">
+<section class="panel"><h2>Submit a borrowing request</h2>
+<form method="post" class="form-grid">
+  <div class="span-2"><label>Checked-in visitor *</label><select name="visitor_id" required><option value="">Choose visitor</option>{% for v in visitors %}<option value="{{ v.id }}">VIS-{{ '%04d'|format(v.id) }} — {{ v.name }} ({{ v.destination }})</option>{% endfor %}</select></div>
+  <div><label>Item category *</label><select name="item_type" id="itemType" required><option value="asset">Asset</option><option value="equipment">Lab equipment</option></select></div>
+  <div><label>Available item *</label><select name="item_id" id="itemId" required><optgroup label="Assets">{% for a in assets %}<option value="{{ a.id }}" data-kind="asset">{{ a.name }} — {{ a.asset_code }}</option>{% endfor %}</optgroup><optgroup label="Lab equipment">{% for e in equipment %}<option value="{{ e.id }}" data-kind="equipment">{{ e.name }} — {{ e.equipment_code }}</option>{% endfor %}</optgroup></select></div>
+  <div><label>Expected return date</label><input type="date" name="due_date"></div>
+  <div class="span-2"><button class="btn primary" type="submit">Send request for approval</button></div>
+</form>
+</section>
+<section class="panel"><h2>Approval process</h2><ol class="steps"><li>User submits request for an available item.</li><li>Lab in-charge or admin approves/rejects.</li><li>Only after approval, a borrowing QR is generated.</li><li>Scan QR to issue the item and mark it checked out.</li><li>Scan the same QR on return to mark it available.</li></ol></section>
+</div>
+<section class="panel"><h2>All requests</h2><div class="table-wrap"><table><tr><th>ID</th><th>Visitor</th><th>Item</th><th>Code</th><th>Due date</th><th>Status</th><th>Action / QR</th></tr>
+{% for r in requests %}<tr>
+<td>REQ-{{ r.id }}</td><td>{{ r.visitor_name }}</td><td>{{ r.item_name }} <small>({{ r.item_type }})</small></td><td>{{ r.item_code }}</td><td>{{ r.due_date or '—' }}</td><td><span class="status {{ r.status }}">{{ r.status|replace('_',' ') }}</span></td>
+<td>
+{% if r.status == 'pending' and session.get('role') in ['admin','lab_incharge'] %}
+<form method="post" action="{{ url_for('approve_request', request_id=r.id) }}" class="inline"><button class="btn tiny primary">Approve</button></form>
+<form method="post" action="{{ url_for('reject_request', request_id=r.id) }}" class="inline"><button class="btn tiny danger">Reject</button></form>
+{% elif r.qr_token and r.status in ['approved','checked_out'] %}
+<img class="qr-thumb" src="{{ url_for('static', filename='qr_codes/' + r.qr_token + '.png') }}" alt="Borrow QR"><small>Scan to {{ 'return' if r.status == 'checked_out' else 'issue' }}</small>
+{% else %}<span class="muted">—</span>{% endif %}
+</td></tr>{% else %}<tr><td colspan="7">No requests yet.</td></tr>{% endfor %}
+</table></div></section>
+<script>
+const typeSelect = document.getElementById('itemType');
+const itemSelect = document.getElementById('itemId');
+function filterItems() {
+  const kind = typeSelect.value;
+  [...itemSelect.options].forEach(o => {
+    if (o.value) o.hidden = o.dataset.kind !== kind;
+  });
+  const first = [...itemSelect.options].find(o => o.dataset.kind === kind);
+  if (first) itemSelect.value = first.value;
+}
+typeSelect.addEventListener('change', filterItems); filterItems();
+</script>
+{% endblock %}

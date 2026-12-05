@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Inventory | Campus Portal{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">RESOURCE MANAGEMENT</div><h1>Assets & lab equipment</h1><p class="muted">View item codes and current availability.</p></div></div>
+<div class="two-col">
+<section class="panel"><h2>College assets</h2><div class="table-wrap"><table><tr><th>Asset</th><th>Asset code</th><th>Status</th></tr>{% for a in assets %}<tr><td>{{ a.name }}</td><td>{{ a.asset_code }}</td><td><span class="status {{ a.status }}">{{ a.status|replace('_',' ') }}</span></td></tr>{% else %}<tr><td colspan="3">No assets added.</td></tr>{% endfor %}</table></div></section>
+<section class="panel"><h2>Laboratory equipment</h2><div class="table-wrap"><table><tr><th>Equipment</th><th>Equipment code</th><th>Status</th></tr>{% for e in equipment %}<tr><td>{{ e.name }}</td><td>{{ e.equipment_code }}</td><td><span class="status {{ e.status }}">{{ e.status|replace('_',' ') }}</span></td></tr>{% else %}<tr><td colspan="3">No equipment added.</td></tr>{% endfor %}</table></div></section>
+</div>
+<p class="note">Sample inventory is inserted by running <code>python seed_demo.py</code>. Add or edit real inventory directly in MySQL Workbench for this starter version.</p>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Scan QR | Campus Portal{% endblock %}
+{% block head %}<script src="https://unpkg.com/html5-qrcode"></script>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">QR VERIFICATION</div><h1>Scan visitor or borrowing QR</h1><p class="muted">Use the camera or enter the QR token manually.</p></div></div>
+<div class="two-col">
+<section class="panel"><h2>Camera scanner</h2><div id="reader" class="reader"></div><button class="btn secondary" id="startScan" type="button">Start camera</button><button class="btn secondary" id="stopScan" type="button">Stop camera</button><p class="muted small">Allow camera permission when your browser asks. Camera scanning requires localhost/HTTPS and internet access for the scanner library.</p></section>
+<section class="panel"><h2>Manual scan fallback</h2><label>QR token</label><input id="manualToken" placeholder="Paste the QR token here"><button class="btn primary" id="manualSubmit" type="button">Verify QR</button><div id="scanResult" class="scan-result" aria-live="polite">Scan result will appear here.</div>
+<div class="note">Visitor QR: first scan = check-in; next scan = check-out. Borrowing QR: first scan after approval = issue; next scan = return.</div></section>
+</div>
+<script>
+let scanner = null;
+const resultBox = document.getElementById('scanResult');
+async function submitToken(token) {
+  resultBox.textContent = 'Checking QR...';
+  try {
+    const response = await fetch('{{ url_for("scan_api") }}', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({token})
+    });
+    const data = await response.json();
+    resultBox.className = 'scan-result ' + (data.ok ? 'good' : 'bad');
+    resultBox.textContent = data.message;
+  } catch (e) {
+    resultBox.className = 'scan-result bad';
+    resultBox.textContent = 'Could not contact the application.';
+  }
+}
+document.getElementById('manualSubmit').addEventListener('click', () => {
+  const token = document.getElementById('manualToken').value.trim();
+  if (token) submitToken(token); else resultBox.textContent = 'Enter a QR token first.';
+});
+document.getElementById('startScan').addEventListener('click', async () => {
+  if (!window.Html5Qrcode) { resultBox.textContent = 'Camera library did not load. Use manual token entry.'; return; }
+  if (!scanner) scanner = new Html5Qrcode('reader');
+  try {
+    await scanner.start({facingMode:'environment'}, {fps:10, qrbox:{width:230,height:230}},
+      decodedText => { scanner.pause(true); submitToken(decodedText); });
+  } catch (e) { resultBox.textContent = 'Camera could not start. Check browser permission or use manual entry.'; }
+});
+document.getElementById('stopScan').addEventListener('click', async () => {
+  if (scanner && scanner.isScanning) await scanner.stop();
+});
+</script>
+{% endblock %}

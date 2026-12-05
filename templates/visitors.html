@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Visitors | Campus Portal{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">VISITOR MANAGEMENT</div><h1>Visitor registration</h1><p class="muted">Register a visitor and generate one QR pass for campus check-in and check-out.</p></div></div>
+<div class="two-col">
+<section class="panel"><h2>New visitor</h2>
+<form method="post" class="form-grid">
+  <div><label>Visitor name *</label><input name="name" required></div>
+  <div><label>USN (optional)</label><input name="usn" placeholder="e.g. 1SV23CS001"></div>
+  <div><label>Department *</label><input name="department" required placeholder="e.g. CSE"></div>
+  <div><label>Requested destination *</label><select name="destination" required><option value="">Choose location</option>{% for l in locations %}<option>{{ l.name }}</option>{% endfor %}</select></div>
+  <div class="span-2"><label>Purpose of visit *</label><input name="purpose" required placeholder="e.g. Meeting with HOD"></div>
+  <div class="span-2"><button class="btn primary" type="submit">Register & generate visitor QR</button></div>
+</form>
+</section>
+<section class="panel"><h2>How visitor QR works</h2>
+<ol class="steps"><li>Register visitor details and destination.</li><li>Show the generated QR pass to security.</li><li>First scan marks the visitor checked in.</li><li>Scan the same QR at exit to check out.</li><li>Checkout is blocked if borrowed items are still unreturned.</li></ol>
+<p class="note">The QR identifies the visitor and their registered destination. It does not track their live physical location.</p>
+</section>
+</div>
+<section class="panel"><h2>Visitor records</h2><div class="table-wrap"><table><tr><th>Name</th><th>USN</th><th>Department</th><th>Destination</th><th>Status</th><th>QR</th></tr>
+{% for v in visitors %}<tr><td>{{ v.name }}</td><td>{{ v.usn or '—' }}</td><td>{{ v.department }}</td><td>{{ v.destination }}</td><td><span class="status {{ v.status }}">{{ v.status|replace('_',' ') }}</span></td><td><a href="{{ url_for('visitor_detail', visitor_id=v.id) }}">View pass</a></td></tr>{% else %}<tr><td colspan="6" class="muted">No visitors registered yet.</td></tr>{% endfor %}
+</table></div></section>
+{% endblock %}

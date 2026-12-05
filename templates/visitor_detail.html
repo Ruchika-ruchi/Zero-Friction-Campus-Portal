@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Visitor QR Pass{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">DIGITAL VISITOR PASS</div><h1>{{ visitor.name }}</h1><p class="muted">Show this QR code to authorised security staff.</p></div><a class="btn secondary" href="{{ url_for('visitors') }}">Back to visitors</a></div>
+<div class="pass-card">
+  <img class="qr-large" src="{{ visitor.qr_image }}" alt="Visitor QR code">
+  <div class="pass-details">
+    <div><small>Visitor ID</small><b>VIS-{{ '%04d'|format(visitor.id) }}</b></div>
+    <div><small>USN</small><b>{{ visitor.usn or 'Not provided' }}</b></div>
+    <div><small>Department</small><b>{{ visitor.department }}</b></div>
+    <div><small>Destination</small><b>{{ visitor.destination }}</b></div>
+    <div><small>Purpose</small><b>{{ visitor.purpose }}</b></div>
+    <div><small>Status</small><b><span class="status {{ visitor.status }}">{{ visitor.status|replace('_',' ') }}</span></b></div>
+  </div>
+</div>
+<p class="note">The same visitor QR is used for entry and exit. Security staff scans it using the Scan QR page.</p>
+{% endblock %}

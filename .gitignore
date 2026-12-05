@@ -1,0 +1,7 @@
+
+.env
+venv/
+__pycache__/
+*.pyc
+static/qr_codes/*
+!static/qr_codes/.gitkeep

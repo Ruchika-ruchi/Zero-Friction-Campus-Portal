@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Login | Campus Portal{% endblock %}
+{% block content %}
+<div class="login-card">
+  <div class="eyebrow">CAMPUS MANAGEMENT</div>
+  <h1>Welcome back</h1>
+  <p class="muted">Sign in to manage visitors, assets and laboratory equipment.</p>
+  <form method="post">
+    <label>Username</label><input name="username" required placeholder="Enter username">
+    <label>Password</label><input type="password" name="password" required placeholder="Enter password">
+    <button class="btn primary full" type="submit">Login</button>
+  </form>
+  <div class="demo-hint"><b>Demo accounts</b><br>student / student123<br>security / security123<br>incharge / incharge123<br>admin / admin123</div>
+</div>
+{% endblock %}
